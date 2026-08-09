@@ -27,7 +27,7 @@ android.permissions = INTERNET
 # Android 特定配置
 android.api = 31
 android.minapi = 21
-android.ndk = 25
+android.ndk = 27c
 android.accept_sdk_license = True
 android.archs = arm64-v8a
 
