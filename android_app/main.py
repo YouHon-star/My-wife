@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-老婆信息管理系统 - 安卓版 (Kivy)
+老婆信息管理系统 - 安卓版 (Kivy) - 竖屏版
 """
 
 import os
@@ -34,44 +34,48 @@ Config.set('kivy', 'default_font_name', FONT_PATH)
 # 颜色配置
 # ==========================================
 COLORS = {
-    "bg": [0.118, 0.118, 0.180, 1],           # #1e1e2e
-    "sidebar": [0.094, 0.094, 0.145, 1],      # #181825
-    "card": [0.192, 0.196, 0.267, 1],         # #313244
-    "card_hover": [0.271, 0.278, 0.353, 1],   # #45475a
-    "accent": [0.961, 0.761, 0.906, 1],       # #f5c2e7
-    "accent2": [0.796, 0.651, 0.969, 1],      # #cba6f7
-    "accent3": [0.537, 0.706, 0.980, 1],      # #89b4fa
-    "text": [0.804, 0.839, 0.957, 1],         # #cdd6f4
-    "text_dim": [0.651, 0.678, 0.784, 1],     # #a6adc8
-    "red": [0.953, 0.545, 0.659, 1],          # #f38ba8
-    "green": [0.651, 0.890, 0.631, 1],        # #a6e3a1
-    "yellow": [0.976, 0.886, 0.686, 1],       # #f9e2af
-    "orange": [0.980, 0.702, 0.529, 1],       # #fab387
-    "pink": [0.961, 0.761, 0.906, 1],         # #f5c2e7
+    "bg": [0.118, 0.118, 0.180, 1],
+    "sidebar": [0.094, 0.094, 0.145, 1],
+    "card": [0.192, 0.196, 0.267, 1],
+    "card_hover": [0.271, 0.278, 0.353, 1],
+    "accent": [0.961, 0.761, 0.906, 1],
+    "accent2": [0.796, 0.651, 0.969, 1],
+    "accent3": [0.537, 0.706, 0.980, 1],
+    "text": [0.804, 0.839, 0.957, 1],
+    "text_dim": [0.651, 0.678, 0.784, 1],
+    "red": [0.953, 0.545, 0.659, 1],
+    "green": [0.651, 0.890, 0.631, 1],
+    "yellow": [0.976, 0.886, 0.686, 1],
+    "orange": [0.980, 0.702, 0.529, 1],
+    "pink": [0.961, 0.761, 0.906, 1],
 }
 
 
 # ==========================================
-# 主界面
+# 主界面 - 竖屏布局
 # ==========================================
 class MainScreen(Screen):
-    """主界面 - 侧边栏导航 + 内容区域"""
+    """主界面 - 顶部栏 + 内容区域 + 底部导航栏"""
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.manager_app = App.get_running_app()
         self.wife_manager = self.manager_app.wife_manager
 
-        # 主布局
-        main_layout = BoxLayout(orientation='horizontal', spacing=0)
+        # 主布局（垂直）
+        main_layout = BoxLayout(orientation='vertical', spacing=0)
 
-        # 侧边栏
-        sidebar = self._create_sidebar()
-        main_layout.add_widget(sidebar)
+        # 顶部栏
+        top_bar = self._create_top_bar()
+        main_layout.add_widget(top_bar)
 
         # 内容区域
-        self.content_area = BoxLayout(orientation='vertical', padding=10, spacing=10)
+        self.content_area = BoxLayout(orientation='vertical', padding=[10, 5, 10, 5], spacing=8)
         main_layout.add_widget(self.content_area)
+
+        # 底部导航栏
+        bottom_nav = self._create_bottom_nav()
+        main_layout.add_widget(bottom_nav)
 
         self.add_widget(main_layout)
 
@@ -79,62 +83,68 @@ class MainScreen(Screen):
         self.current_page = None
         self.switch_page('dashboard')
 
-    def _create_sidebar(self):
-        """创建侧边栏"""
-        sidebar = BoxLayout(
-            orientation='vertical',
-            size_hint_x=0.25,
-            padding=[10, 20, 10, 10],
-            spacing=5
+    def _create_top_bar(self):
+        """创建顶部标题栏"""
+        top_bar = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=0.06,
+            padding=[15, 5, 15, 5]
         )
-        sidebar.background_color = COLORS['sidebar']
+        top_bar.background_color = COLORS['sidebar']
 
-        # Logo
-        logo = Label(
+        title = Label(
             text='My Wifes',
-            font_size=20,
+            font_size=18,
             bold=True,
             color=COLORS['accent'],
-            size_hint_y=0.1
+            halign='left',
+            size_hint_x=0.7
         )
-        sidebar.add_widget(logo)
+        top_bar.add_widget(title)
 
-        # 导航按钮
+        version = Label(
+            text='v2.0',
+            font_size=12,
+            color=COLORS['text_dim'],
+            halign='right',
+            size_hint_x=0.3
+        )
+        top_bar.add_widget(version)
+
+        return top_bar
+
+    def _create_bottom_nav(self):
+        """创建底部导航栏"""
+        nav_bar = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=0.08,
+            padding=5,
+            spacing=5
+        )
+        nav_bar.background_color = COLORS['sidebar']
+
         nav_items = [
-            ('dashboard', 'Dashboard'),
-            ('list', '老婆列表'),
-            ('category', '分类管理'),
-            ('birthday', '生日日历'),
-            ('stats', '数据统计'),
+            ('dashboard', '首页'),
+            ('list', '列表'),
+            ('category', '分类'),
+            ('birthday', '生日'),
+            ('stats', '统计'),
         ]
 
         self.nav_buttons = {}
         for key, label in nav_items:
             btn = Button(
                 text=label,
-                size_hint_y=0.08,
                 background_color=COLORS['card'],
                 color=COLORS['text'],
                 bold=True,
-                halign='left',
-                padding=[15, 0]
+                font_size=12
             )
             btn.bind(on_press=lambda x, k=key: self.switch_page(k))
             self.nav_buttons[key] = btn
-            sidebar.add_widget(btn)
+            nav_bar.add_widget(btn)
 
-        sidebar.add_widget(Label(size_hint_y=0.4))  # 弹性空间
-
-        # 版本信息
-        version = Label(
-            text='v2.0 Android',
-            font_size=12,
-            color=COLORS['text_dim'],
-            size_hint_y=0.05
-        )
-        sidebar.add_widget(version)
-
-        return sidebar
+        return nav_bar
 
     def switch_page(self, key):
         """切换页面"""
@@ -166,17 +176,17 @@ class MainScreen(Screen):
         """创建Dashboard页面"""
         # 标题
         title = Label(
-            text='Dashboard',
-            font_size=22,
+            text='首页',
+            font_size=18,
             bold=True,
             color=COLORS['accent'],
             halign='left',
-            size_hint_y=0.08
+            size_hint_y=0.06
         )
         self.content_area.add_widget(title)
 
-        # 统计卡片
-        stats_grid = GridLayout(cols=4, spacing=10, size_hint_y=0.15)
+        # 统计卡片（2x2网格）
+        stats_grid = GridLayout(cols=2, spacing=8, size_hint_y=0.2)
         count = self.wife_manager.get_wife_count()
         fav_count = len(self.wife_manager.get_favorites())
         upcoming = self.wife_manager.get_upcoming_birthdays(30)
@@ -190,10 +200,10 @@ class MainScreen(Screen):
         ]
 
         for num, label in stats_data:
-            card = BoxLayout(orientation='vertical', padding=10, spacing=5)
+            card = BoxLayout(orientation='vertical', padding=8, spacing=3)
             card.background_color = COLORS['card']
-            num_lbl = Label(text=num, font_size=28, bold=True, color=COLORS['accent2'])
-            name_lbl = Label(text=label, font_size=12, color=COLORS['text_dim'])
+            num_lbl = Label(text=num, font_size=24, bold=True, color=COLORS['accent2'], size_hint_y=0.6)
+            name_lbl = Label(text=label, font_size=11, color=COLORS['text_dim'], size_hint_y=0.4)
             card.add_widget(num_lbl)
             card.add_widget(name_lbl)
             stats_grid.add_widget(card)
@@ -201,33 +211,31 @@ class MainScreen(Screen):
         self.content_area.add_widget(stats_grid)
 
         # 生日提醒
-        birthday_box = BoxLayout(orientation='vertical', padding=10, spacing=5,
-                                 size_hint_y=0.2)
+        birthday_box = BoxLayout(orientation='vertical', padding=10, spacing=3, size_hint_y=0.22)
         birthday_box.background_color = COLORS['card']
-        birthday_title = Label(text='生日提醒', font_size=14, bold=True,
-                               color=COLORS['accent'], halign='left', size_hint_y=0.3)
+        birthday_title = Label(text='生日提醒', font_size=13, bold=True,
+                               color=COLORS['accent'], halign='left', size_hint_y=0.25)
         birthday_box.add_widget(birthday_title)
 
         if upcoming:
             for wife, days in upcoming[:3]:
                 info = Label(
                     text=f'{wife.name} ({wife.ip}) - 还有 {days} 天',
-                    font_size=12, color=COLORS['text'], halign='left', size_hint_y=0.25
+                    font_size=11, color=COLORS['text'], halign='left', size_hint_y=0.25
                 )
                 birthday_box.add_widget(info)
         else:
-            info = Label(text='30天内没有生日提醒', font_size=12,
+            info = Label(text='30天内没有生日提醒', font_size=11,
                          color=COLORS['text_dim'], size_hint_y=0.3)
             birthday_box.add_widget(info)
 
         self.content_area.add_widget(birthday_box)
 
         # 随机推荐
-        random_box = BoxLayout(orientation='vertical', padding=10, spacing=5,
-                               size_hint_y=0.25)
+        random_box = BoxLayout(orientation='vertical', padding=10, spacing=3, size_hint_y=0.32)
         random_box.background_color = COLORS['card']
-        random_title = Label(text='随机推荐', font_size=14, bold=True,
-                             color=COLORS['accent'], halign='left', size_hint_y=0.2)
+        random_title = Label(text='随机推荐', font_size=13, bold=True,
+                             color=COLORS['accent'], halign='left', size_hint_y=0.15)
         random_box.add_widget(random_title)
 
         wife = self.wife_manager.get_random_wife()
@@ -242,7 +250,7 @@ class MainScreen(Screen):
         else:
             info_text = '暂无老婆信息，快去添加吧!'
 
-        info = Label(text=info_text, font_size=12, color=COLORS['text'],
+        info = Label(text=info_text, font_size=11, color=COLORS['text'],
                      halign='left', size_hint_y=0.6)
         random_box.add_widget(info)
 
@@ -261,21 +269,21 @@ class MainScreen(Screen):
     def _create_list_page(self):
         """创建老婆列表页面"""
         # 标题和操作栏
-        header = BoxLayout(size_hint_y=0.08, spacing=10)
+        header = BoxLayout(size_hint_y=0.07, spacing=8)
 
         title = Label(
             text='老婆列表',
-            font_size=22,
+            font_size=18,
             bold=True,
             color=COLORS['accent'],
             halign='left',
-            size_hint_x=0.4
+            size_hint_x=0.5
         )
         header.add_widget(title)
 
         add_btn = Button(
             text='+ 添加',
-            size_hint_x=0.2,
+            size_hint_x=0.25,
             background_color=COLORS['accent'],
             color=COLORS['bg'],
             bold=True
@@ -286,10 +294,10 @@ class MainScreen(Screen):
         self.content_area.add_widget(header)
 
         # 搜索框
-        search_box = BoxLayout(size_hint_y=0.08, spacing=10)
+        search_box = BoxLayout(size_hint_y=0.07, spacing=8)
         self.search_input = TextInput(
-            hint_text='搜索姓名、IP、喜好...',
-            size_hint_x=0.7,
+            hint_text='搜索姓名、IP...',
+            size_hint_x=0.65,
             background_color=COLORS['card'],
             foreground_color=COLORS['text'],
             cursor_color=COLORS['text']
@@ -300,7 +308,7 @@ class MainScreen(Screen):
         self.sort_spinner = Spinner(
             text='按姓名',
             values=['按姓名', '按年龄', '按生日'],
-            size_hint_x=0.3,
+            size_hint_x=0.35,
             background_color=COLORS['card'],
             color=COLORS['text']
         )
@@ -352,10 +360,10 @@ class MainScreen(Screen):
         """创建老婆信息卡片"""
         card = BoxLayout(
             orientation='vertical',
-            padding=12,
-            spacing=5,
+            padding=10,
+            spacing=4,
             size_hint_y=None,
-            height=100
+            height=90
         )
         card.background_color = COLORS['card']
 
@@ -365,43 +373,43 @@ class MainScreen(Screen):
         fav_text = '★ ' if wife.favorite else ''
         name_label = Label(
             text=f'{fav_text}{wife.name}',
-            font_size=14,
+            font_size=13,
             bold=True,
             color=COLORS['accent'] if wife.favorite else COLORS['text'],
             halign='left',
-            size_hint_x=0.5
+            size_hint_x=0.4
         )
         top_row.add_widget(name_label)
 
         # 操作按钮
-        btn_box = BoxLayout(size_hint_x=0.5, spacing=5)
+        btn_box = BoxLayout(size_hint_x=0.6, spacing=4)
 
         fav_btn = Button(
             text='★' if wife.favorite else '☆',
-            size_hint_x=0.3,
+            size_hint_x=0.2,
             background_color=COLORS['card'],
             color=COLORS['yellow'],
-            font_size=16
+            font_size=14
         )
         fav_btn.bind(on_press=lambda x, n=wife.name: self.toggle_fav(n))
         btn_box.add_widget(fav_btn)
 
         edit_btn = Button(
             text='编辑',
-            size_hint_x=0.35,
+            size_hint_x=0.4,
             background_color=COLORS['accent3'],
             color=COLORS['bg'],
-            font_size=12
+            font_size=11
         )
         edit_btn.bind(on_press=lambda x, n=wife.name: self.show_edit_dialog(n))
         btn_box.add_widget(edit_btn)
 
         del_btn = Button(
             text='删除',
-            size_hint_x=0.35,
+            size_hint_x=0.4,
             background_color=COLORS['red'],
             color=COLORS['bg'],
-            font_size=12
+            font_size=11
         )
         del_btn.bind(on_press=lambda x, n=wife.name: self.delete_wife(n))
         btn_box.add_widget(del_btn)
@@ -416,7 +424,7 @@ class MainScreen(Screen):
 
         info_label = Label(
             text=info_text,
-            font_size=11,
+            font_size=10,
             color=COLORS['text_dim'],
             halign='left',
             size_hint_y=0.3
@@ -427,7 +435,7 @@ class MainScreen(Screen):
         if wife.notes:
             notes_label = Label(
                 text=f'备注: {wife.notes}',
-                font_size=10,
+                font_size=9,
                 color=COLORS['text_dim'],
                 halign='left',
                 size_hint_y=0.3
@@ -460,7 +468,7 @@ class MainScreen(Screen):
         popup = Popup(
             title='添加老婆信息',
             content=content,
-            size_hint=(0.9, 0.8)
+            size_hint=(0.95, 0.85)
         )
         content.popup = popup
         popup.open()
@@ -473,7 +481,7 @@ class MainScreen(Screen):
             popup = Popup(
                 title='编辑老婆信息',
                 content=content,
-                size_hint=(0.9, 0.8)
+                size_hint=(0.95, 0.85)
             )
             content.popup = popup
             popup.open()
@@ -504,17 +512,17 @@ class MainScreen(Screen):
         """创建分类管理页面"""
         title = Label(
             text='分类管理',
-            font_size=22,
+            font_size=18,
             bold=True,
             color=COLORS['accent'],
             halign='left',
-            size_hint_y=0.08
+            size_hint_y=0.06
         )
         self.content_area.add_widget(title)
 
         subtitle = Label(
             text='按 IP / 来源分组查看',
-            font_size=13,
+            font_size=12,
             color=COLORS['text_dim'],
             halign='left',
             size_hint_y=0.05
@@ -524,7 +532,7 @@ class MainScreen(Screen):
         scroll = ScrollView()
         content = BoxLayout(
             orientation='vertical',
-            spacing=10,
+            spacing=8,
             padding=5,
             size_hint_y=None
         )
@@ -539,15 +547,15 @@ class MainScreen(Screen):
                 group = BoxLayout(
                     orientation='vertical',
                     padding=10,
-                    spacing=5,
+                    spacing=4,
                     size_hint_y=None,
-                    height=len(wives) * 60 + 40
+                    height=len(wives) * 55 + 35
                 )
                 group.background_color = COLORS['card']
 
                 group_title = Label(
                     text=f'{ip} ({len(wives)} 人)',
-                    font_size=14,
+                    font_size=13,
                     bold=True,
                     color=COLORS['accent'],
                     halign='left',
@@ -561,7 +569,7 @@ class MainScreen(Screen):
                     fav_text = '★ ' if wife.favorite else ''
                     info = Label(
                         text=f'{fav_text}{wife.name} | {wife.old}岁 | {wife.birthday}{cd_text}\n喜好: {wife.love}',
-                        font_size=11,
+                        font_size=10,
                         color=COLORS['text'],
                         halign='left',
                         size_hint_y=0.15
@@ -577,17 +585,17 @@ class MainScreen(Screen):
         """创建生日日历页面"""
         title = Label(
             text='生日日历',
-            font_size=22,
+            font_size=18,
             bold=True,
             color=COLORS['accent'],
             halign='left',
-            size_hint_y=0.08
+            size_hint_y=0.06
         )
         self.content_area.add_widget(title)
 
         subtitle = Label(
             text='按时间排序展示所有生日',
-            font_size=13,
+            font_size=12,
             color=COLORS['text_dim'],
             halign='left',
             size_hint_y=0.05
@@ -597,7 +605,7 @@ class MainScreen(Screen):
         scroll = ScrollView()
         content = BoxLayout(
             orientation='vertical',
-            spacing=8,
+            spacing=6,
             padding=5,
             size_hint_y=None
         )
@@ -622,25 +630,25 @@ class MainScreen(Screen):
 
             card = BoxLayout(
                 orientation='horizontal',
-                padding=12,
-                spacing=10,
+                padding=10,
+                spacing=8,
                 size_hint_y=None,
-                height=50
+                height=45
             )
             card.background_color = COLORS['card']
 
             name_lbl = Label(
                 text=f'{wife.name} ({wife.ip})',
-                font_size=12,
+                font_size=11,
                 color=COLORS['text'],
                 halign='left',
-                size_hint_x=0.4
+                size_hint_x=0.35
             )
             card.add_widget(name_lbl)
 
             bd_lbl = Label(
                 text=wife.birthday,
-                font_size=12,
+                font_size=11,
                 color=COLORS['text'],
                 size_hint_x=0.2
             )
@@ -648,15 +656,15 @@ class MainScreen(Screen):
 
             cd_lbl = Label(
                 text=f'{countdown}天' if countdown >= 0 else '-',
-                font_size=12,
+                font_size=11,
                 color=COLORS['text'],
-                size_hint_x=0.2
+                size_hint_x=0.15
             )
             card.add_widget(cd_lbl)
 
             status_lbl = Label(
                 text=status,
-                font_size=12,
+                font_size=11,
                 color=status_color,
                 bold=True,
                 size_hint_x=0.2
@@ -672,18 +680,18 @@ class MainScreen(Screen):
         """创建数据统计页面"""
         title = Label(
             text='数据统计',
-            font_size=22,
+            font_size=18,
             bold=True,
             color=COLORS['accent'],
             halign='left',
-            size_hint_y=0.08
+            size_hint_y=0.06
         )
         self.content_area.add_widget(title)
 
         scroll = ScrollView()
         content = BoxLayout(
             orientation='vertical',
-            spacing=10,
+            spacing=8,
             padding=5,
             size_hint_y=None
         )
@@ -698,15 +706,15 @@ class MainScreen(Screen):
             age_group = BoxLayout(
                 orientation='vertical',
                 padding=10,
-                spacing=8,
+                spacing=6,
                 size_hint_y=None,
-                height=120
+                height=100
             )
             age_group.background_color = COLORS['card']
 
             age_title = Label(
                 text='年龄统计',
-                font_size=14,
+                font_size=13,
                 bold=True,
                 color=COLORS['accent'],
                 halign='left',
@@ -721,8 +729,8 @@ class MainScreen(Screen):
                 ('平均', f'{age_stats["avg"]:.1f} 岁')
             ]:
                 box = BoxLayout(orientation='vertical')
-                box.add_widget(Label(text=label, font_size=10, color=COLORS['text_dim']))
-                box.add_widget(Label(text=val, font_size=18, bold=True, color=COLORS['accent2']))
+                box.add_widget(Label(text=label, font_size=9, color=COLORS['text_dim']))
+                box.add_widget(Label(text=val, font_size=16, bold=True, color=COLORS['accent2']))
                 age_grid.add_widget(box)
             age_group.add_widget(age_grid)
             content.add_widget(age_group)
@@ -733,19 +741,19 @@ class MainScreen(Screen):
                 love_group = BoxLayout(
                     orientation='vertical',
                     padding=10,
-                    spacing=5,
+                    spacing=3,
                     size_hint_y=None,
-                    height=min(len(love_stats) * 25 + 40, 250)
+                    height=min(len(love_stats) * 22 + 35, 220)
                 )
                 love_group.background_color = COLORS['card']
 
                 love_title = Label(
                     text='喜好偏好 TOP 10',
-                    font_size=14,
+                    font_size=13,
                     bold=True,
                     color=COLORS['accent'],
                     halign='left',
-                    size_hint_y=0.2
+                    size_hint_y=0.18
                 )
                 love_group.add_widget(love_title)
 
@@ -753,17 +761,17 @@ class MainScreen(Screen):
                     row = BoxLayout(size_hint_y=0.08)
                     row.add_widget(Label(
                         text=item,
-                        font_size=11,
+                        font_size=10,
                         color=COLORS['text'],
                         halign='left',
-                        size_hint_x=0.4
+                        size_hint_x=0.35
                     ))
                     row.add_widget(Label(
                         text=f'{"█" * count} ({count})',
-                        font_size=11,
+                        font_size=10,
                         color=COLORS['accent'],
                         halign='left',
-                        size_hint_x=0.6
+                        size_hint_x=0.65
                     ))
                     love_group.add_widget(row)
 
@@ -774,41 +782,41 @@ class MainScreen(Screen):
             cat_group = BoxLayout(
                 orientation='vertical',
                 padding=10,
-                spacing=5,
+                spacing=3,
                 size_hint_y=None,
-                height=len(categories) * 30 + 40
+                height=len(categories) * 28 + 35
             )
             cat_group.background_color = COLORS['card']
 
             cat_title = Label(
                 text='IP 来源分布',
-                font_size=14,
+                font_size=13,
                 bold=True,
                 color=COLORS['accent'],
                 halign='left',
-                size_hint_y=0.2
+                size_hint_y=0.18
             )
             cat_group.add_widget(cat_title)
 
             for ip, wives in sorted(categories.items(), key=lambda x: -len(x[1])):
-                row = BoxLayout(size_hint_y=0.2)
+                row = BoxLayout(size_hint_y=0.18)
                 row.add_widget(Label(
                     text=ip,
-                    font_size=11,
+                    font_size=10,
                     color=COLORS['text'],
                     halign='left',
                     size_hint_x=0.3
                 ))
                 row.add_widget(Label(
                     text=f'{"█" * len(wives)}',
-                    font_size=11,
+                    font_size=10,
                     color=COLORS['accent2'],
                     halign='left',
                     size_hint_x=0.4
                 ))
                 row.add_widget(Label(
                     text=f'{len(wives)} 人',
-                    font_size=11,
+                    font_size=10,
                     bold=True,
                     color=COLORS['green'],
                     size_hint_x=0.3
@@ -830,75 +838,75 @@ class WifeFormWidget(BoxLayout):
     def __init__(self, wife=None, callback=None, **kwargs):
         super().__init__(**kwargs)
         self.orientation = 'vertical'
-        self.spacing = 10
-        self.padding = 15
+        self.spacing = 8
+        self.padding = 12
         self.wife = wife
         self.callback = callback
         self.popup = None
 
         # 姓名
-        self.add_widget(Label(text='姓名:', halign='left', size_hint_y=0.1))
+        self.add_widget(Label(text='姓名:', halign='left', size_hint_y=0.08))
         self.name_input = TextInput(
             hint_text='输入姓名',
-            size_hint_y=0.1,
+            size_hint_y=0.08,
             background_color=COLORS['card'],
             foreground_color=COLORS['text']
         )
         self.add_widget(self.name_input)
 
         # IP/来源
-        self.add_widget(Label(text='IP/来源:', halign='left', size_hint_y=0.1))
+        self.add_widget(Label(text='IP/来源:', halign='left', size_hint_y=0.08))
         self.ip_input = TextInput(
             hint_text='如：崩坏三、第五人格',
-            size_hint_y=0.1,
+            size_hint_y=0.08,
             background_color=COLORS['card'],
             foreground_color=COLORS['text']
         )
         self.add_widget(self.ip_input)
 
         # 年龄
-        self.add_widget(Label(text='年龄:', halign='left', size_hint_y=0.1))
+        self.add_widget(Label(text='年龄:', halign='left', size_hint_y=0.08))
         self.age_input = TextInput(
             hint_text='输入年龄',
             input_filter='int',
-            size_hint_y=0.1,
+            size_hint_y=0.08,
             background_color=COLORS['card'],
             foreground_color=COLORS['text']
         )
         self.add_widget(self.age_input)
 
         # 生日
-        self.add_widget(Label(text='生日 (格式: 月.日):', halign='left', size_hint_y=0.1))
+        self.add_widget(Label(text='生日 (格式: 月.日):', halign='left', size_hint_y=0.08))
         self.birthday_input = TextInput(
             hint_text='例如: 8.25',
-            size_hint_y=0.1,
+            size_hint_y=0.08,
             background_color=COLORS['card'],
             foreground_color=COLORS['text']
         )
         self.add_widget(self.birthday_input)
 
         # 喜好
-        self.add_widget(Label(text='喜好 (多个用逗号分隔):', halign='left', size_hint_y=0.1))
+        self.add_widget(Label(text='喜好 (多个用逗号分隔):', halign='left', size_hint_y=0.08))
         self.love_input = TextInput(
             hint_text='输入喜好',
-            size_hint_y=0.1,
+            size_hint_y=0.08,
             background_color=COLORS['card'],
             foreground_color=COLORS['text']
         )
         self.add_widget(self.love_input)
 
         # 备注
-        self.add_widget(Label(text='备注:', halign='left', size_hint_y=0.1))
+        self.add_widget(Label(text='备注:', halign='left', size_hint_y=0.08))
         self.notes_input = TextInput(
             hint_text='可选备注',
-            size_hint_y=0.1,
+            size_hint_y=0.08,
             background_color=COLORS['card'],
             foreground_color=COLORS['text']
         )
         self.add_widget(self.notes_input)
 
         # 收藏
-        fav_box = BoxLayout(size_hint_y=0.1)
+        fav_box = BoxLayout(size_hint_y=0.08)
         self.fav_checkbox = CheckBox()
         self.fav_checkbox.active = wife.favorite if wife else False
         fav_box.add_widget(self.fav_checkbox)
@@ -906,7 +914,7 @@ class WifeFormWidget(BoxLayout):
         self.add_widget(fav_box)
 
         # 按钮
-        btn_box = BoxLayout(size_hint_y=0.15, spacing=10)
+        btn_box = BoxLayout(size_hint_y=0.12, spacing=10)
 
         cancel_btn = Button(
             text='取消',

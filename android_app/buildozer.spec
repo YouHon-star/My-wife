@@ -17,7 +17,7 @@ requirements = python3,kivy
 
 # 全局配置
 fullscreen = 0
-orientation = landscape
+orientation = portrait
 android.permissions = INTERNET
 
 # 图标和启动画面
