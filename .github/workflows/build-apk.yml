@@ -53,14 +53,24 @@ jobs:
       - name: Build APK
         working-directory: android_app
         run: |
-          buildozer android debug --yes 2>&1 || true
-          ls -la bin/
+          buildozer android debug --yes
+
+      - name: Find APK
+        run: |
+          echo "=== Searching for APK files ==="
+          find . -name "*.apk" -type f 2>/dev/null
+          echo "=== Contents of android_app/bin ==="
+          ls -la android_app/bin/ 2>/dev/null || echo "bin dir not found"
+          echo "=== Contents of android_app/.buildozer/ ==="
+          find android_app/.buildozer -name "*.apk" -type f 2>/dev/null || echo "no apk in buildozer dir"
 
       - name: Upload APK
         if: always()
         uses: actions/upload-artifact@v5
         with:
           name: wifemanager-debug
-          path: android_app/bin/*.apk
+          path: |
+            android_app/bin/*.apk
+            android_app/bin/*.aab
           retention-days: 14
           if-no-files-found: warn
