@@ -5,6 +5,7 @@
 
 import os
 from kivy.app import App
+from kivy.config import Config
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
@@ -21,6 +22,12 @@ from kivy.utils import platform
 
 from myxp_class import MyXP
 from wife_manager import WifeManager
+
+
+# 设置中文字体
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+FONT_PATH = os.path.join(FONT_DIR, "simhei.ttf")
+Config.set('kivy', 'default_font_name', FONT_PATH)
 
 
 # ==========================================

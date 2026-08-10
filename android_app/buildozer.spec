@@ -7,7 +7,7 @@ package.domain = org.wifemanager
 
 # 源代码目录
 source.dir = .
-source.include_exts = py,png,jpg,kv,atlas
+source.include_exts = py,png,jpg,kv,atlas,ttf,otf
 
 # 版本
 version = 2.0.0
