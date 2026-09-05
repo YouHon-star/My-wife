@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">老婆信息管理系统</string>
+
+    <!-- 底部导航 -->
+    <string name="nav_home">首页</string>
+    <string name="nav_list">列表</string>
+    <string name="nav_category">分类</string>
+    <string name="nav_birthday">生日</string>
+    <string name="nav_stats">统计</string>
+
+    <!-- 标题 -->
+    <string name="title_app">My Wifes</string>
+    <string name="title_home">首页</string>
+    <string name="title_list">老婆列表</string>
+    <string name="title_category">分类管理</string>
+    <string name="title_birthday">生日日历</string>
+    <string name="title_stats">数据统计</string>
+
+    <!-- 首页 -->
+    <string name="stat_wife_count">老婆总数</string>
+    <string name="stat_fav_count">已收藏</string>
+    <string name="stat_upcoming">生日临近</string>
+    <string name="stat_category">IP分类</string>
+    <string name="birthday_reminder">生日提醒</string>
+    <string name="random_recommend">随机推荐</string>
+    <string name="refresh_recommend">刷新推荐</string>
+    <string name="no_upcoming">30天内没有生日提醒</string>
+    <string name="no_wife">暂无老婆信息，快去添加吧！</string>
+    <string name="fav_mark">★ 已收藏</string>
+
+    <!-- 列表页 -->
+    <string name="btn_add">+ 添加</string>
+    <string name="hint_search">搜索姓名、IP...</string>
+    <string name="sort_name">按姓名</string>
+    <string name="sort_age">按年龄</string>
+    <string name="sort_birthday">按生日</string>
+    <string name="btn_edit">编辑</string>
+    <string name="btn_delete">删除</string>
+
+    <!-- 分类页 -->
+    <string name="category_subtitle">按 IP / 来源分组查看</string>
+    <string name="no_category">暂无分类数据</string>
+
+    <!-- 生日页 -->
+    <string name="birthday_subtitle">按时间排序展示所有生日</string>
+    <string name="status_today">今天生日!</string>
+    <string name="status_soon">即将到来</string>
+    <string name="status_recent">近期</string>
+    <string name="status_later">还早</string>
+
+    <!-- 统计页 -->
+    <string name="age_stats">年龄统计</string>
+    <string name="age_min">最小</string>
+    <string name="age_max">最大</string>
+    <string name="age_avg">平均</string>
+    <string name="love_stats">喜好偏好 TOP 10</string>
+    <string name="ip_stats">IP 来源分布</string>
+    <string name="no_data">暂无数据</string>
+
+    <!-- 表单 -->
+    <string name="form_add_title">添加老婆信息</string>
+    <string name="form_edit_title">编辑老婆信息</string>
+    <string name="label_name">姓名:</string>
+    <string name="label_ip">IP/来源:</string>
+    <string name="label_age">年龄:</string>
+    <string name="label_birthday">生日 (格式: 月.日):</string>
+    <string name="label_love">喜好 (多个用逗号分隔):</string>
+    <string name="label_notes">备注:</string>
+    <string name="hint_name">输入姓名</string>
+    <string name="hint_ip">如：崩坏三、第五人格</string>
+    <string name="hint_age">输入年龄</string>
+    <string name="hint_birthday">例如: 8.25</string>
+    <string name="hint_love">输入喜好</string>
+    <string name="hint_notes">可选备注</string>
+    <string name="label_favorite">收藏</string>
+    <string name="btn_cancel">取消</string>
+    <string name="btn_save">保存</string>
+</resources>

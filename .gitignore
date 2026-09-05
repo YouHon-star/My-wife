@@ -1,7 +1,12 @@
-__pycache__/
+﻿__pycache__/
 *.pyc
 *.pyo
 buildozer.state
 .buildozer/
 *.apk
 bin/
+local.properties
+.gradle/
+build/
+*.iml
+.idea/

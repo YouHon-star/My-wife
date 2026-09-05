@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Catppuccin Mocha 色板（与原 Kivy 版保持一致） -->
+    <color name="bg">#1E1E2E</color>
+    <color name="sidebar">#181825</color>
+    <color name="card">#313244</color>
+    <color name="card_hover">#45475A</color>
+    <color name="accent">#F5C2E7</color>
+    <color name="accent2">#CBA6F7</color>
+    <color name="accent3">#89B4FA</color>
+    <color name="text">#CDD6F4</color>
+    <color name="text_dim">#A6ADC8</color>
+    <color name="red">#F38BA8</color>
+    <color name="green">#A6E3A1</color>
+    <color name="yellow">#F9E2AF</color>
+    <color name="orange">#FAB387</color>
+    <color name="pink">#F5C2E7</color>
+    <color name="icon_primary">#178E8F</color>
+
+    <!-- Material 主题所需 -->
+    <color name="color_primary">#CBA6F7</color>
+    <color name="color_primary_dark">#0E0E1E</color>
+    <color name="color_accent">#F5C2E7</color>
+</resources>
