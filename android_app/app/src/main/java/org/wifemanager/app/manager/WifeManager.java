@@ -61,7 +61,7 @@ public class WifeManager {
 
     /** 添加老婆。返回 (是否成功, 提示消息)。 */
     public String[] addWife(String ip, String name, String oldStr, String birthday,
-                            String love, String notes, boolean favorite) {
+                            String love, String notes, boolean favorite, String image) {
         if (name == null || name.trim().isEmpty()) {
             return new String[]{"0", "姓名不能为空"};
         }
@@ -74,17 +74,20 @@ public class WifeManager {
         } catch (NumberFormatException e) {
             return new String[]{"0", "年龄必须是数字"};
         }
-        wifeMap.put(name, new Wife(ip == null ? "" : ip.trim(), name, old,
+        Wife w = new Wife(ip == null ? "" : ip.trim(), name, old,
                 birthday == null ? "" : birthday.trim(),
                 love == null ? "" : love.trim(),
-                notes == null ? "" : notes.trim(), favorite));
+                notes == null ? "" : notes.trim(), favorite);
+        if (image != null) w.setImage(image);
+        wifeMap.put(name, w);
         saveToStorage();
         return new String[]{"1", name + " 已添加"};
     }
 
     /** 更新老婆信息 */
     public String[] updateWife(String oldName, String ip, String name, String oldStr,
-                               String birthday, String love, String notes, boolean favorite) {
+                               String birthday, String love, String notes, boolean favorite,
+                               String image) {
         if (name == null || name.trim().isEmpty()) {
             return new String[]{"0", "姓名不能为空"};
         }
@@ -108,6 +111,7 @@ public class WifeManager {
         w.setLove(love == null ? "" : love.trim());
         w.setNotes(notes == null ? "" : notes.trim());
         w.setFavorite(favorite);
+        if (image != null) w.setImage(image);
         wifeMap.put(name, w);
         saveToStorage();
         return new String[]{"1", name + " 已更新"};
@@ -280,6 +284,54 @@ public class WifeManager {
 
     private File getDataFile() {
         return new File(appContext.getFilesDir(), "wives_data.json");
+    }
+
+    // ==========================================
+    // 头像图片存储
+    // ==========================================
+
+    /** 头像图片存储目录 */
+    public File getImagesDir() {
+        File dir = new File(appContext.getFilesDir(), "images");
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    /** 根据文件名获取图片完整路径；不存在返回 null */
+    public File getImageFile(String filename) {
+        if (filename == null || filename.isEmpty()) return null;
+        File f = new File(getImagesDir(), filename);
+        return f.exists() ? f : null;
+    }
+
+    /** 将外部图片内容复制到 images 目录，返回生成的文件名；失败返回空字符串 */
+    public String copyImageToStorage(String sourcePath) {
+        if (sourcePath == null || sourcePath.isEmpty()) return "";
+        try {
+            java.io.File src = new java.io.File(sourcePath);
+            if (!src.exists()) return "";
+            String ext = ".jpg";
+            String name = src.getName().toLowerCase(Locale.ROOT);
+            if (name.endsWith(".png")) ext = ".png";
+            else if (name.endsWith(".webp")) ext = ".webp";
+            else if (name.endsWith(".gif")) ext = ".gif";
+            else if (name.endsWith(".bmp")) ext = ".bmp";
+            String filename = java.util.UUID.randomUUID().toString().substring(0, 8) + ext;
+            java.io.File dest = new File(getImagesDir(), filename);
+            java.io.FileInputStream in = new java.io.FileInputStream(src);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(dest);
+            byte[] buf = new byte[8192];
+            int len;
+            while ((len = in.read(buf)) != -1) {
+                out.write(buf, 0, len);
+            }
+            in.close();
+            out.close();
+            return filename;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "";
+        }
     }
 
     public void saveToStorage() {

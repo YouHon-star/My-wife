@@ -61,6 +61,7 @@
     <!-- 表单 -->
     <string name="form_add_title">添加老婆信息</string>
     <string name="form_edit_title">编辑老婆信息</string>
+    <string name="label_avatar">头像:</string>
     <string name="label_name">姓名:</string>
     <string name="label_ip">IP/来源:</string>
     <string name="label_age">年龄:</string>
@@ -76,4 +77,10 @@
     <string name="label_favorite">收藏</string>
     <string name="btn_cancel">取消</string>
     <string name="btn_save">保存</string>
+    <string name="btn_close">关闭</string>
+    <string name="btn_select_image">选择头像</string>
+    <string name="btn_remove_image">移除头像</string>
+    <string name="no_image">暂无图片</string>
+    <string name="detail_no_notes">无</string>
+    <string name="btn_detail_title">老婆详情</string>
 </resources>

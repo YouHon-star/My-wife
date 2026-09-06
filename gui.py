@@ -7,7 +7,7 @@ from PyQt5.QtWidgets import (
     QDialog, QDialogButtonBox, QFormLayout,
 )
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont, QColor
+from PyQt5.QtGui import QFont, QColor, QPixmap, QImage
 from wife_manager import WifeManager
 
 
@@ -205,11 +205,13 @@ class WifeFormDialog(QDialog):
         super().__init__(parent)
         self.wife = wife  # 传入wife对象则为编辑模式
         self.setWindowTitle("编辑老婆信息" if wife else "添加老婆信息")
-        self.setMinimumWidth(420)
-        self.setMinimumHeight(500)
+        self.setMinimumWidth(460)
+        self.setMinimumHeight(560)
+        self.selected_image = wife.image if wife else ""  # 选中的图片文件名
         self.setup_ui()
         if wife:
             self.fill_data()  # 编辑模式下填充已有数据
+            self.update_image_preview()  # 显示已有头像
 
     def setup_ui(self):
         """创建表单界面"""
@@ -231,7 +233,31 @@ class WifeFormDialog(QDialog):
         self.notes_edit.setPlaceholderText("可选备注...")
         self.fav_check = QCheckBox("收藏")
 
+        # 图片选择区域（竖直排列：预览 + 按钮）
+        image_box = QVBoxLayout()
+        self.image_preview = QLabel("暂无图片")
+        self.image_preview.setFixedSize(120, 120)
+        self.image_preview.setAlignment(Qt.AlignCenter)
+        self.image_preview.setStyleSheet(f"""
+            background-color: {COLORS['card']};
+            border: 2px dashed {COLORS['card_hover']};
+            border-radius: 12px;
+            color: {COLORS['text_dim']};
+        """)
+        image_box.addWidget(self.image_preview)
+
+        img_btn_row = QHBoxLayout()
+        self.select_img_btn = QPushButton("选择图片")
+        self.select_img_btn.setObjectName("accent")
+        self.select_img_btn.clicked.connect(self.on_select_image)
+        self.remove_img_btn = QPushButton("移除图片")
+        self.remove_img_btn.clicked.connect(self.on_remove_image)
+        img_btn_row.addWidget(self.select_img_btn)
+        img_btn_row.addWidget(self.remove_img_btn)
+        image_box.addLayout(img_btn_row)
+
         # 添加到表单布局
+        layout.addRow("头像:", image_box)
         layout.addRow("姓名:", self.name_edit)
         layout.addRow("IP/来源:", self.ip_edit)
         layout.addRow("年龄:", self.age_spin)
@@ -249,6 +275,36 @@ class WifeFormDialog(QDialog):
                 btn.setObjectName("accent")  # 确定按钮使用强调色
             btn.setMinimumHeight(36)
         layout.addRow(btns)
+
+    def on_select_image(self):
+        """选择头像图片"""
+        path, _ = QFileDialog.getOpenFileName(
+            self, "选择头像图片", "", "图片文件 (*.png *.jpg *.jpeg *.gif *.bmp *.webp)")
+        if path:
+            filename = WifeManager._copy_image(path)
+            if filename:
+                self.selected_image = filename
+                self.update_image_preview()
+            else:
+                QMessageBox.warning(self, "提示", "图片复制失败")
+
+    def on_remove_image(self):
+        """移除头像图片"""
+        self.selected_image = ""
+        self.update_image_preview()
+
+    def update_image_preview(self):
+        """在预览区显示当前头像"""
+        path = WifeManager.image_path(self.selected_image)
+        if path:
+            pixmap = QPixmap(path)
+            if not pixmap.isNull():
+                self.image_preview.setPixmap(
+                    pixmap.scaled(118, 118, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            else:
+                self.image_preview.setText("暂无图片")
+        else:
+            self.image_preview.setText("暂无图片")
 
     def fill_data(self):
         """用已有老婆数据填充表单（编辑模式）"""
@@ -280,7 +336,73 @@ class WifeFormDialog(QDialog):
             "love": self.love_edit.text().strip(),
             "notes": self.notes_edit.toPlainText().strip(),
             "favorite": self.fav_check.isChecked(),
+            "image": self.selected_image,
         }
+
+
+# ==========================================
+# 老婆详情对话框（显示头像 + 完整信息）
+# ==========================================
+class WifeDetailDialog(QDialog):
+    def __init__(self, wife, parent=None):
+        super().__init__(parent)
+        self.wife = wife
+        self.setWindowTitle("老婆详情")
+        self.setMinimumWidth(380)
+        self.setup_ui()
+
+    def setup_ui(self):
+        """构建详情界面"""
+        layout = QVBoxLayout(self)
+        layout.setSpacing(14)
+        layout.setContentsMargins(24, 24, 24, 24)
+
+        # 头像（大图）
+        self.avatar = QLabel()
+        self.avatar.setFixedSize(200, 200)
+        self.avatar.setAlignment(Qt.AlignCenter)
+        self.avatar.setStyleSheet(f"""
+            background-color: {COLORS['card']};
+            border: 2px solid {COLORS['card_hover']};
+            border-radius: 16px;
+            color: {COLORS['text_dim']};
+        """)
+        img_path = WifeManager.image_path(self.wife.image)
+        if img_path:
+            pixmap = QPixmap(img_path)
+            if not pixmap.isNull():
+                self.avatar.setPixmap(
+                    pixmap.scaled(196, 196, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        else:
+            self.avatar.setText("暂无图片")
+        layout.addWidget(self.avatar, alignment=Qt.AlignCenter)
+
+        # 姓名
+        name_label = QLabel(f"{'★ ' if self.wife.favorite else ''}{self.wife.name}")
+        name_label.setAlignment(Qt.AlignCenter)
+        name_label.setStyleSheet(
+            f"color: {COLORS['accent']}; font-size: 22px; font-weight: bold;")
+        layout.addWidget(name_label)
+
+        # 详细信息
+        info = QLabel(
+            f"IP/来源: {self.wife.ip}\n"
+            f"年龄: {self.wife.old} 岁\n"
+            f"生日: {self.wife.birthday}\n"
+            f"喜好: {self.wife.love}\n"
+            f"收藏: {'★ 是' if self.wife.favorite else '☆ 否'}\n"
+            f"备注: {self.wife.notes or '无'}"
+        )
+        info.setAlignment(Qt.AlignLeft)
+        info.setStyleSheet(f"color: {COLORS['text']}; font-size: 13px; padding: 8px;")
+        info.setWordWrap(True)
+        layout.addWidget(info)
+
+        # 关闭按钮
+        close_btn = QPushButton("关闭")
+        close_btn.setObjectName("accent")
+        close_btn.clicked.connect(self.accept)
+        layout.addWidget(close_btn)
 
 
 # ==========================================
@@ -457,22 +579,25 @@ class WifeListPage(QWidget):
 
         # 数据表格
         self.table = QTableWidget()
-        self.table.setColumnCount(7)
-        self.table.setHorizontalHeaderLabels(["收藏", "姓名", "IP", "年龄", "生日", "喜好", "操作"])
+        self.table.setColumnCount(8)
+        self.table.setHorizontalHeaderLabels(["头像", "收藏", "姓名", "IP", "年龄", "生日", "喜好", "操作"])
         # 设置列宽
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
-        self.table.horizontalHeader().resizeSection(0, 40)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().resizeSection(0, 60)
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Fixed)
+        self.table.horizontalHeader().resizeSection(1, 40)
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(5, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(6, QHeaderView.Fixed)
-        self.table.horizontalHeader().resizeSection(6, 180)
+        self.table.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(6, QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(7, QHeaderView.Fixed)
+        self.table.horizontalHeader().resizeSection(7, 180)
         self.table.verticalHeader().setVisible(False)
         self.table.setAlternatingRowColors(True)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.itemDoubleClicked.connect(self.on_item_double_click)  # 双击头像/姓名查看详情
         layout.addWidget(self.table)
 
     def refresh(self):
@@ -544,19 +669,37 @@ class WifeListPage(QWidget):
         # 填充表格
         self.table.setRowCount(len(wives))
         for row, wife in enumerate(wives):
+            # 头像缩略图
+            img_path = WifeManager.image_path(wife.image)
+            if img_path:
+                img_label = QLabel()
+                pixmap = QPixmap(img_path).scaled(
+                    44, 44, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+                # 居中裁剪为圆形
+                if pixmap.width() > 44 or pixmap.height() > 44:
+                    pixmap = pixmap.copy(
+                        (pixmap.width() - 44) // 2, (pixmap.height() - 44) // 2, 44, 44)
+                img_label.setPixmap(pixmap)
+            else:
+                img_label = QLabel("无图")
+                img_label.setAlignment(Qt.AlignCenter)
+                img_label.setStyleSheet(f"color: {COLORS['text_dim']}; font-size: 10px;")
+            img_label.setAlignment(Qt.AlignCenter)
+            self.table.setCellWidget(row, 0, img_label)
+
             # 收藏星标
             fav_item = QTableWidgetItem("★" if wife.favorite else "☆")
             fav_item.setTextAlignment(Qt.AlignCenter)
             if wife.favorite:
                 fav_item.setForeground(QColor(COLORS["yellow"]))
-            self.table.setItem(row, 0, fav_item)
-            self.table.setItem(row, 1, QTableWidgetItem(wife.name))
-            self.table.setItem(row, 2, QTableWidgetItem(wife.ip))
+            self.table.setItem(row, 1, fav_item)
+            self.table.setItem(row, 2, QTableWidgetItem(wife.name))
+            self.table.setItem(row, 3, QTableWidgetItem(wife.ip))
             age_item = QTableWidgetItem(str(wife.old))
             age_item.setTextAlignment(Qt.AlignCenter)
-            self.table.setItem(row, 3, age_item)
-            self.table.setItem(row, 4, QTableWidgetItem(wife.birthday))
-            self.table.setItem(row, 5, QTableWidgetItem(wife.love))
+            self.table.setItem(row, 4, age_item)
+            self.table.setItem(row, 5, QTableWidgetItem(wife.birthday))
+            self.table.setItem(row, 6, QTableWidgetItem(wife.love))
 
             # 操作按钮区域（收藏、编辑、删除）
             ops_widget = QWidget()
@@ -582,7 +725,7 @@ class WifeListPage(QWidget):
             ops_layout.addWidget(fav_btn)
             ops_layout.addWidget(edit_btn)
             ops_layout.addWidget(del_btn)
-            self.table.setCellWidget(row, 6, ops_widget)
+            self.table.setCellWidget(row, 7, ops_widget)
 
     def toggle_fav(self, name):
         """切换收藏状态"""
@@ -598,6 +741,7 @@ class WifeListPage(QWidget):
                 data["ip"], data["name"], data["old"],
                 data["birthday"], data["love"],
                 data["notes"], data["favorite"],
+                data["image"],
             )
             if success:
                 QMessageBox.information(self, "成功", msg)
@@ -617,12 +761,27 @@ class WifeListPage(QWidget):
                 name, data["ip"], data["name"], data["old"],
                 data["birthday"], data["love"],
                 data["notes"], data["favorite"],
+                data["image"],
             )
             if success:
                 QMessageBox.information(self, "成功", msg)
             else:
                 QMessageBox.warning(self, "提示", msg)
             self.refresh()
+
+    def on_item_double_click(self, item):
+        """双击列表行查看详情"""
+        row = item.row()
+        name_item = self.table.item(row, 2)  # 姓名列
+        if name_item:
+            self.show_detail(name_item.text())
+
+    def show_detail(self, name):
+        """打开老婆详情对话框（显示头像）"""
+        wife = self.manager.get_wife(name)
+        if wife:
+            dlg = WifeDetailDialog(wife, self)
+            dlg.exec_()
 
     def on_delete(self, name):
         """删除老婆信息（需确认）"""

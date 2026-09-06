@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import org.wifemanager.app.R;
 import org.wifemanager.app.adapter.WifeAdapter;
 import org.wifemanager.app.dialog.AddEditWifeDialog;
+import org.wifemanager.app.dialog.WifeDetailDialog;
 import org.wifemanager.app.manager.WifeManager;
 import org.wifemanager.app.model.Wife;
 
@@ -117,6 +118,12 @@ public class WifeListFragment extends Fragment implements WifeAdapter.OnWifeActi
     public void onDelete(Wife wife) {
         mgr.deleteWifeByName(wife.getName());
         refreshList();
+    }
+
+    @Override
+    public void onDetail(Wife wife) {
+        WifeDetailDialog dialog = new WifeDetailDialog(wife);
+        dialog.show(getChildFragmentManager(), "wife_detail");
     }
 
     /** 供对话框回调：数据已变更，刷新列表 */

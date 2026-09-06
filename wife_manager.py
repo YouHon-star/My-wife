@@ -1,6 +1,8 @@
 import json
 import csv
 import random
+import os
+import shutil
 from collections import Counter
 from myxp_class import MyXP
 
@@ -8,11 +10,41 @@ from myxp_class import MyXP
 class WifeManager:
     """老婆信息管理器，负责所有数据的增删改查和统计分析"""
 
+    # 头像图片存储目录（相对于项目根目录）
+    IMAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images")
+
     def __init__(self):
         # 使用字典存储老婆信息，键为姓名，值为MyXP对象
         self.wife_objects = {}
+        # 确保图片目录存在
+        os.makedirs(self.IMAGES_DIR, exist_ok=True)
 
-    def add_wife(self, ip, name, old, birthday, love, notes="", favorite=False):
+    @classmethod
+    def _copy_image(cls, source_path):
+        """将选中的图片复制到 images 目录，返回文件名；失败返回空字符串"""
+        if not source_path:
+            return ""
+        try:
+            import uuid
+            ext = os.path.splitext(source_path)[1].lower()
+            if ext not in (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"):
+                ext = ".jpg"
+            filename = f"{uuid.uuid4().hex[:8]}{ext}"
+            dest = os.path.join(cls.IMAGES_DIR, filename)
+            shutil.copy2(source_path, dest)
+            return filename
+        except Exception:
+            return ""
+
+    @classmethod
+    def image_path(cls, filename):
+        """拼接图片完整路径，无图返回 None"""
+        if not filename:
+            return None
+        p = os.path.join(cls.IMAGES_DIR, filename)
+        return p if os.path.exists(p) else None
+
+    def add_wife(self, ip, name, old, birthday, love, notes="", favorite=False, image=""):
         """添加新的老婆信息，返回(成功标志, 提示消息)"""
         if name in self.wife_objects:
             return False, f"{name}的信息已存在，无需重复添加"
@@ -20,10 +52,10 @@ class WifeManager:
             old = int(old)
         except ValueError:
             return False, "年龄必须是数字"
-        self.wife_objects[name] = MyXP(ip, name, old, birthday, love, notes, favorite)
+        self.wife_objects[name] = MyXP(ip, name, old, birthday, love, notes, favorite, image)
         return True, f"{name}的信息已添加成功"
 
-    def update_wife(self, old_name, ip, name, old, birthday, love, notes="", favorite=False):
+    def update_wife(self, old_name, ip, name, old, birthday, love, notes="", favorite=False, image=None):
         """更新指定老婆的信息，支持修改姓名"""
         if old_name != name and name in self.wife_objects:
             return False, f"{name}已存在，不能使用此名称"
@@ -41,6 +73,8 @@ class WifeManager:
             obj.love = love
             obj.notes = notes
             obj.favorite = favorite
+            if image is not None:  # image 为 None 表示不修改图片
+                obj.image = image
             self.wife_objects[name] = obj
             return True, f"{name}的信息已更新"
         return False, f"未找到{old_name}的信息"

@@ -5,7 +5,7 @@ from datetime import datetime
 class MyXP:
     """老婆信息数据模型类，用于存储单个角色的所有信息"""
 
-    def __init__(self, ip, name, old, birthday, love, notes="", favorite=False):
+    def __init__(self, ip, name, old, birthday, love, notes="", favorite=False, image=""):
         # 自动生成唯一ID（取前8位）
         self.id = str(uuid.uuid4())[:8]
         self.ip = ip          # 角色来源IP（如：游戏、动漫名称）
@@ -15,6 +15,7 @@ class MyXP:
         self.love = love      # 角色喜好，多个用逗号分隔
         self.notes = notes    # 备注信息
         self.favorite = favorite  # 是否收藏
+        self.image = image    # 头像图片路径（相对于 images 目录的文件名，空为无图）
         self.created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")  # 创建时间
 
     def to_dict(self):
@@ -28,6 +29,7 @@ class MyXP:
             "love": self.love,
             "notes": self.notes,
             "favorite": self.favorite,
+            "image": self.image,
             "created_at": self.created_at,
         }
 
@@ -42,6 +44,7 @@ class MyXP:
         # 恢复原始ID和创建时间
         obj.id = data.get("id", obj.id)
         obj.created_at = data.get("created_at", obj.created_at)
+        obj.image = data.get("image", "")
         return obj
 
     def show_info(self):

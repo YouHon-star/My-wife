@@ -4,6 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="4dp"
+    android:clickable="true"
+    android:focusable="true"
     app:cardBackgroundColor="@color/card"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
@@ -13,73 +15,92 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="10dp">
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:gravity="center_vertical">
 
-        <!-- 第一行：名称 + 操作按钮 -->
+        <!-- 圆形头像 -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/iv_avatar"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/CircleAvatar"
+            android:src="@drawable/ic_avatar_placeholder" />
+
+        <!-- 右侧内容 -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <!-- 第一行：名称 + 操作按钮 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/tv_name"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_fav"
+                    style="@style/Widget.WifeManager.Button.Circle"
+                    android:layout_width="38dp"
+                    android:layout_height="30dp"
+                    android:text="☆"
+                    android:textColor="@color/yellow"
+                    android:textSize="14sp"
+                    android:backgroundTint="@color/card_hover" />
+
+                <Button
+                    android:id="@+id/btn_edit"
+                    style="@style/Widget.WifeManager.Button.Circle"
+                    android:layout_width="52dp"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/btn_edit"
+                    android:textColor="@color/bg"
+                    android:textSize="10sp"
+                    android:backgroundTint="@color/accent3" />
+
+                <Button
+                    android:id="@+id/btn_delete"
+                    style="@style/Widget.WifeManager.Button.Circle"
+                    android:layout_width="52dp"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/btn_delete"
+                    android:textColor="@color/bg"
+                    android:textSize="10sp"
+                    android:backgroundTint="@color/red" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/tv_name"
-                android:layout_width="0dp"
+                android:id="@+id/tv_info"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textColor="@color/text"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/text_dim"
+                android:textSize="10sp"
+                android:layout_marginTop="6dp" />
 
-            <Button
-                android:id="@+id/btn_fav"
-                style="@style/Widget.WifeManager.Button.Circle"
-                android:layout_width="40dp"
-                android:layout_height="32dp"
-                android:text="☆"
-                android:textColor="@color/yellow"
-                android:textSize="15sp"
-                android:backgroundTint="@color/card_hover" />
-
-            <Button
-                android:id="@+id/btn_edit"
-                style="@style/Widget.WifeManager.Button.Circle"
-                android:layout_width="56dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="4dp"
-                android:text="@string/btn_edit"
-                android:textColor="@color/bg"
-                android:textSize="11sp"
-                android:backgroundTint="@color/accent3" />
-
-            <Button
-                android:id="@+id/btn_delete"
-                style="@style/Widget.WifeManager.Button.Circle"
-                android:layout_width="56dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="4dp"
-                android:text="@string/btn_delete"
-                android:textColor="@color/bg"
-                android:textSize="11sp"
-                android:backgroundTint="@color/red" />
+            <TextView
+                android:id="@+id/tv_notes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_dim"
+                android:textSize="9sp"
+                android:layout_marginTop="2dp"
+                android:visibility="gone" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/tv_info"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/text_dim"
-            android:textSize="10sp"
-            android:layout_marginTop="6dp" />
-
-        <TextView
-            android:id="@+id/tv_notes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/text_dim"
-            android:textSize="9sp"
-            android:layout_marginTop="2dp"
-            android:visibility="gone" />
     </LinearLayout>
 </androidx.cardview.widget.CardView>

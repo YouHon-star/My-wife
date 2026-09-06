@@ -17,6 +17,7 @@ public class Wife {
     private String love;         // 喜好，逗号分隔
     private String notes;        // 备注
     private boolean favorite;    // 是否收藏
+    private String image;        // 头像图片文件名（相对 images 目录，空为无图）
     private String createdAt;    // 创建时间
 
     public Wife(String ip, String name, int old, String birthday, String love,
@@ -29,6 +30,7 @@ public class Wife {
         this.love = love;
         this.notes = notes;
         this.favorite = favorite;
+        this.image = "";
         this.createdAt = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
                 .format(new java.util.Date());
     }
@@ -49,6 +51,7 @@ public class Wife {
             obj.put("love", love);
             obj.put("notes", notes);
             obj.put("favorite", favorite);
+            obj.put("image", image);
             obj.put("created_at", createdAt);
         } catch (JSONException e) {
             e.printStackTrace();
@@ -67,6 +70,7 @@ public class Wife {
         w.love = obj.optString("love", "");
         w.notes = obj.optString("notes", "");
         w.favorite = obj.optBoolean("favorite", false);
+        w.image = obj.optString("image", "");
         w.createdAt = obj.optString("created_at", "");
         return w;
     }
@@ -113,6 +117,8 @@ public class Wife {
     public void setNotes(String notes) { this.notes = notes; }
     public boolean isFavorite() { return favorite; }
     public void setFavorite(boolean favorite) { this.favorite = favorite; }
+    public String getImage() { return image; }
+    public void setImage(String image) { this.image = image; }
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 }
