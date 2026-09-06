@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">老婆信息管理系统</string>
+    <string name="app_name">My wife</string>
 
     <!-- 底部导航 -->
     <string name="nav_home">首页</string>
@@ -82,5 +82,7 @@
     <string name="btn_remove_image">移除头像</string>
     <string name="no_image">暂无图片</string>
     <string name="detail_no_notes">无</string>
+    <string name="carousel_title">老婆相册</string>
+    <string name="carousel_no_images">暂无头像图片</string>
     <string name="btn_detail_title">老婆详情</string>
 </resources>

@@ -426,7 +426,7 @@ class DashboardPage(QWidget):
         title.setObjectName("title")
         layout.addWidget(title)
 
-        subtitle = QLabel("老婆信息管理系统 - 一览总览")
+        subtitle = QLabel("My wife - Dashboard")
         subtitle.setObjectName("subtitle")
         layout.addWidget(subtitle)
 
@@ -1125,7 +1125,7 @@ class ImportExportPage(QWidget):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("老婆信息管理系统 v2.0")
+        self.setWindowTitle("My wife v2.0")
         self.setMinimumSize(1100, 700)
         self.resize(1200, 750)
 

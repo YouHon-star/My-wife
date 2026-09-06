@@ -1,5 +1,6 @@
 package org.wifemanager.app.fragments;
 
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,18 +9,23 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.File;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.viewpager2.widget.ViewPager2;
 
 import org.wifemanager.app.R;
+import org.wifemanager.app.adapter.CarouselAdapter;
 import org.wifemanager.app.model.Wife;
 import org.wifemanager.app.manager.WifeManager;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 首页：统计卡片 + 生日提醒 + 随机推荐
+ * 首页：统计卡片 + 生日提醒 + 随机推荐 + 老婆图片轮播
  */
 public class HomeFragment extends Fragment {
 
@@ -27,11 +33,24 @@ public class HomeFragment extends Fragment {
         return new HomeFragment();
     }
 
+    private CarouselAdapter carouselAdapter;
+    private ViewPager2 viewPager;
+    private LinearLayout indicatorContainer;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
+
+        // 初始化轮播
+        viewPager = view.findViewById(R.id.vp_carousel);
+        indicatorContainer = view.findViewById(R.id.ll_carousel_indicators);
+        TextView tvCarouselCount = view.findViewById(R.id.tv_carousel_count);
+
+        carouselAdapter = new CarouselAdapter(requireContext());
+        viewPager.setAdapter(carouselAdapter);
+
         refresh(view);
         return view;
     }
@@ -88,6 +107,58 @@ public class HomeFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 refresh(view);
+            }
+        });
+
+        // 轮播：筛选有图片的老婆
+        List<Wife> withImages = new ArrayList<>();
+        for (Wife w : mgr.getAllWives()) {
+            if (w.getImage() != null && !w.getImage().isEmpty()) {
+                File imgFile = mgr.getImageFile(w.getImage());
+                if (imgFile != null && imgFile.exists()) {
+                    withImages.add(w);
+                }
+            }
+        }
+
+        carouselAdapter.setData(withImages);
+
+        TextView tvCarouselCount = view.findViewById(R.id.tv_carousel_count);
+        if (withImages.isEmpty()) {
+            tvCarouselCount.setText(getString(R.string.carousel_no_images));
+        } else {
+            tvCarouselCount.setText(withImages.size() + " 张");
+        }
+
+        // 更新指示器
+        updateIndicators(withImages.size());
+    }
+
+    private void updateIndicators(int count) {
+        if (indicatorContainer == null) return;
+        indicatorContainer.removeAllViews();
+        if (count <= 1) return;
+
+        int dotSize = (int) (getResources().getDisplayMetrics().density * 8);
+        int margin = (int) (getResources().getDisplayMetrics().density * 4);
+
+        for (int i = 0; i < count; i++) {
+            View dot = new View(getContext());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dotSize, dotSize);
+            lp.setMargins(margin, 0, margin, 0);
+            dot.setLayoutParams(lp);
+            dot.setBackgroundResource(i == 0 ? R.drawable.dot_active : R.drawable.dot_inactive);
+            indicatorContainer.addView(dot);
+        }
+
+        viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                super.onPageSelected(position);
+                for (int i = 0; i < indicatorContainer.getChildCount(); i++) {
+                    View dot = indicatorContainer.getChildAt(i);
+                    dot.setBackgroundResource(i == position ? R.drawable.dot_active : R.drawable.dot_inactive);
+                }
             }
         });
     }
